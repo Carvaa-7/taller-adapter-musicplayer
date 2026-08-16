@@ -56,3 +56,14 @@ mvn exec:java -Dexec.mainClass=edu.unisabana.dyas.patterns.Client
 	1. `play("mp4", ...)` y `play("vlc", ...)` delegan correctamente en `AdvancedAudioPlayer`.
 	2. `play("flac", ...)` y `play("aac", ...)` delegan correctamente en `PremiumAudioPlayer`, usando un volumen por defecto documentado.
 	3. `stop()` detiene correctamente el reproductor subyacente que esté activo (`playMp4`/`playVlc` → `stop()`; `flac`/`aac` → `halt()`).
+
+### Solución implementada
+
+Se implementaron **dos adaptadores independientes**, uno por cada proveedor:
+
+- `AdvancedAudioPlayerAdapter`: implementa `AudioPlayer` y delega en `AdvancedAudioPlayer`. Traduce `play("mp4", fileName)` → `playMp4(fileName)` y `play("vlc", fileName)` → `playVlc(fileName)`; `stop()` delega en `stop()`.
+- `PremiumAudioPlayerAdapter`: implementa `AudioPlayer` y delega en `PremiumAudioPlayer`. Traduce `play(codec, fileName)` → `playAudio(codec, fileName, DEFAULT_VOLUME)` para los tipos `"flac"` y `"aac"`; `stop()` delega en `halt()`.
+
+**Volumen por defecto:** como `AudioPlayer.play()` no recibe volumen pero `PremiumAudioPlayer` lo exige siempre, se definió `DEFAULT_VOLUME = 70` (70%) como valor razonable de escucha estándar, documentado como constante en `PremiumAudioPlayerAdapter`.
+
+`Client` únicamente declara variables de tipo `AudioPlayer` e instancia el adaptador correspondiente según el archivo a reproducir, sin importar ni referenciar `AdvancedAudioPlayer` ni `PremiumAudioPlayer` en ningún punto.
